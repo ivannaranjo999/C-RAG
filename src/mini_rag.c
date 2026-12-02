@@ -5,6 +5,8 @@
 #include <ctype.h>
 #include <math.h>
 
+#define RAG_MAX_TOKENS 256   /* max tokens in a document */
+
 struct RagIndex {
     const char **docs;                          /* Pointer to array of docs */
     int n_docs;                                 /* Number of docs */
@@ -73,38 +75,104 @@ void rag_normalize(double *vec, int n) {
     }
 }
 
+/* IDF of the word with id i: ln((1 + N) / (1 + df)) + 1 */
+static double idf_of(const RagIndex *idx, int i) {
+    return log((1.0 + idx->n_docs) / (1.0 + idx->df[i])) + 1.0;
+}
+
 RagIndex *rag_index_build(const char **docs, int n_docs) {
-    (void)docs; (void)n_docs;
-    return NULL; /* TODO */
+    if ((n_docs < 0) || (n_docs > RAG_MAX_DOCS)) return NULL;
+
+    RagIndex *idx = calloc(1, sizeof(RagIndex));
+    if (!idx) return NULL;
+
+    idx->docs = docs;
+    idx->n_docs = n_docs;
+
+    /* Tokenize each doc and store tokens in vocab */
+    char tokens[RAG_MAX_TOKENS][RAG_MAX_WORD];
+    for (int d = 0; d < n_docs; ++d) {
+        int n = rag_tokenize(docs[d], tokens, RAG_MAX_TOKENS);
+        for (int t = 0; t < n; ++t) {
+            if((rag_word_id(idx, tokens[t]) == -1) && (idx->vocab_size < RAG_MAX_VOCAB)){
+                strcpy(idx->vocab[idx->vocab_size++],tokens[t]);
+            }
+        }
+    }
+
+    /* Allocate vectors */
+    size_t cells = (size_t)n_docs * idx->vocab_size;
+    idx->vectors = calloc(cells > 0 ? cells : 1, sizeof(double));
+    if (!idx->vectors) {
+        rag_index_free(idx);
+        return NULL;
+    }
+
+    /* Term freq */
+    for (int d = 0; d < n_docs; ++d) {
+        /* Get first vector of the doc */
+        double *row = idx->vectors + (size_t)d * idx->vocab_size;
+        int n = rag_tokenize(docs[d], tokens, RAG_MAX_TOKENS);
+        for (int t = 0; t < n; ++t) {
+            int id = rag_word_id(idx, tokens[t]);
+            if (id != -1) row[id]++;
+        }
+    }
+
+    /* Doc freq */
+    for (int d = 0; d < n_docs; ++d) {
+        /* Get first vector of the doc */
+        double *row = idx->vectors + (size_t)d * idx->vocab_size;
+        for (int id = 0; id < idx->vocab_size; ++id) {
+            if(row[id] > 0) idx->df[id]++;
+        }
+    }
+
+    /* TF-IDF: weight each count by its word's idf, then normalize each row */
+    for (int d = 0; d < n_docs; ++d) {
+        double *row = idx->vectors + (size_t)d * idx->vocab_size;
+        for (int id = 0; id < idx->vocab_size; ++id) {
+            row[id] *= idf_of(idx, id);
+        }
+        rag_normalize(row, idx->vocab_size);
+    }
+
+    return idx;
 }
 
 void rag_index_free(RagIndex *idx) {
-    (void)idx; /* TODO */
+    if (!idx) return;
+    free(idx->vectors);
+    free(idx);
+    return;
 }
 
 int rag_num_docs(const RagIndex *idx) {
-    (void)idx;
-    return 0; /* TODO */
+    if (!idx) return -1;
+    return idx->n_docs;
 }
 
 int rag_vocab_size(const RagIndex *idx) {
-    (void)idx;
-    return 0; /* TODO */
+    if (!idx) return -1;
+    return idx->vocab_size;
 }
 
 int rag_word_id(const RagIndex *idx, const char *word) {
-    (void)idx; (void)word;
-    return -1; /* TODO */
+    if (!idx) return -1;
+    for (int i = 0; i < idx->vocab_size; ++i){
+        if (strcmp(idx->vocab[i], word) == 0) return i;
+    }
+    return -1;
 }
 
 int rag_doc_freq(const RagIndex *idx, const char *word) {
-    (void)idx; (void)word;
-    return 0; /* TODO */
+    int id = rag_word_id(idx, word);
+    return id == -1 ? 0 : idx->df[id];
 }
 
 double rag_idf(const RagIndex *idx, const char *word) {
-    (void)idx; (void)word;
-    return 0.0; /* TODO */
+    int id = rag_word_id(idx, word);
+    return id == -1 ? 0.0 : idf_of(idx, id);
 }
 
 void rag_embed(const RagIndex *idx, const char *text, double *out) {
