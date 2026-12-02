@@ -14,9 +14,20 @@ struct RagIndex {
     double *vectors;                            /* n_docs * vocab_size, allocated on heap */
 };
 
+
+static const char *const STOPWORDS[] = {
+    "a", "about", "all", "an", "and", "are", "as", "at", "be", "but",
+    "by", "can", "do", "does", "for", "from", "how", "i", "if", "in",
+    "is", "it", "its", "my", "not", "of", "on", "or", "our", "that",
+    "the", "this", "to", "was", "were", "what", "with", "you", "your",
+};
+#define N_STOPWORDS (sizeof STOPWORDS / sizeof STOPWORDS[0])
+
 int rag_is_stopword(const char *word) {
-    (void)word;
-    return 0; /* TODO */
+    for (size_t i = 0; i < N_STOPWORDS; ++i)
+        if (strcmp(STOPWORDS[i], word) == 0) return 1;
+
+    return 0;
 }
 
 int rag_tokenize(const char *text, char tokens[][RAG_MAX_WORD], int max_tokens) {
