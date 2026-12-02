@@ -8,8 +8,8 @@
 struct RagIndex {
     const char **docs;                          /* Pointer to array of docs */
     int n_docs;                                 /* Number of docs */
-    char vocab[RAG_MAX_VOCAB][RAG_MAX_DOCS];    /* Array of words */
-    int vocab_size;                             /* Number of vocabulary */
+    char vocab[RAG_MAX_VOCAB][RAG_MAX_WORD];    /* Array of vocab */
+    int vocab_size;                             /* Rows of vocab in use */
     int df[RAG_MAX_VOCAB];                      /* How many docs contain the word */
     double *vectors;                            /* n_docs * vocab_size, allocated on heap */
 };
