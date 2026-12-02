@@ -1,0 +1,86 @@
+#include "mini_rag.h"
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <ctype.h>
+#include <math.h>
+
+struct RagIndex {
+    const char **docs;                          /* Pointer to array of docs */
+    int n_docs;                                 /* Number of docs */
+    char vocab[RAG_MAX_VOCAB][RAG_MAX_DOCS];    /* Array of words */
+    int vocab_size;                             /* Number of vocabulary */
+    int df[RAG_MAX_VOCAB];                      /* How many docs contain the word */
+    double *vectors;                            /* n_docs * vocab_size, allocated on heap */
+};
+
+int rag_is_stopword(const char *word) {
+    (void)word;
+    return 0; /* TODO */
+}
+
+int rag_tokenize(const char *text, char tokens[][RAG_MAX_WORD], int max_tokens) {
+    (void)text; (void)tokens; (void)max_tokens;
+    return 0; /* TODO */
+}
+
+double rag_dot(const double *a, const double *b, int n) {
+    (void)a; (void)b; (void)n;
+    return 0.0; /* TODO */
+}
+
+void rag_normalize(double *vec, int n) {
+    (void)vec; (void)n;
+    /* TODO */
+}
+
+RagIndex *rag_index_build(const char **docs, int n_docs) {
+    (void)docs; (void)n_docs;
+    return NULL; /* TODO */
+}
+
+void rag_index_free(RagIndex *idx) {
+    (void)idx; /* TODO */
+}
+
+int rag_num_docs(const RagIndex *idx) {
+    (void)idx;
+    return 0; /* TODO */
+}
+
+int rag_vocab_size(const RagIndex *idx) {
+    (void)idx;
+    return 0; /* TODO */
+}
+
+int rag_word_id(const RagIndex *idx, const char *word) {
+    (void)idx; (void)word;
+    return -1; /* TODO */
+}
+
+int rag_doc_freq(const RagIndex *idx, const char *word) {
+    (void)idx; (void)word;
+    return 0; /* TODO */
+}
+
+double rag_idf(const RagIndex *idx, const char *word) {
+    (void)idx; (void)word;
+    return 0.0; /* TODO */
+}
+
+void rag_embed(const RagIndex *idx, const char *text, double *out) {
+    (void)idx; (void)text; (void)out;
+    /* TODO */
+}
+
+int rag_retrieve(const RagIndex *idx, const char *query, int k, RagHit *out) {
+    (void)idx; (void)query; (void)k; (void)out;
+    return 0; /* TODO */
+}
+
+int rag_build_prompt(const RagIndex *idx, const char *question,
+                     const RagHit *hits, int n_hits, char *buf, size_t size) {
+    (void)idx; (void)question; (void)hits; (void)n_hits;
+    if (buf && size > 0) buf[0] = '\0';
+    return 0; /* TODO */
+}
