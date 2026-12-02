@@ -55,13 +55,22 @@ int rag_tokenize(const char *text, char tokens[][RAG_MAX_WORD], int max_tokens) 
 }
 
 double rag_dot(const double *a, const double *b, int n) {
-    (void)a; (void)b; (void)n;
-    return 0.0; /* TODO */
+    double sum = 0.0;
+    for (int i = 0; i < n ; ++i){
+        sum += a[i]*b[i];
+    }
+
+    return sum;
 }
 
 void rag_normalize(double *vec, int n) {
-    (void)vec; (void)n;
-    /* TODO */
+    double length = sqrt(rag_dot(vec,vec,n));
+
+    if (length > 0){
+        for (int i = 0; i < n; ++i){
+            vec[i] = vec[i] / length;
+        }
+    }
 }
 
 RagIndex *rag_index_build(const char **docs, int n_docs) {
