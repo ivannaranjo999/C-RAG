@@ -1,7 +1,7 @@
 /*
  * src/mini_rag.h - the interface you implement in src/mini_rag.c.
  * The tests in tests/test_mini_rag.c only use what is declared here.
- * See PSEUDOCODE.md for the algorithm behind each function.
+ * See pseudocode.md for the algorithm behind each function.
  */
 #ifndef MINI_RAG_H
 #define MINI_RAG_H
@@ -14,7 +14,7 @@
 
 /* ---------- Text helpers ---------- */
 
-/* 1 if word is in the stopword list (see PSEUDOCODE.md), else 0. */
+/* 1 if word is in the stopword list (see pseudocode.md), else 0. */
 int rag_is_stopword(const char *word);
 
 /* Split text into tokens: lowercase, split on any non-alphanumeric char,
@@ -70,7 +70,7 @@ int rag_retrieve(const RagIndex *idx, const char *query, int k, RagHit *out);
 
 /* ---------- Augmentation ---------- */
 
-/* Write the prompt (format in PSEUDOCODE.md) into buf, like snprintf:
+/* Write the prompt (format in pseudocode.md) into buf, like snprintf:
  * never writes more than size bytes, always '\0'-terminates if size > 0,
  * and returns the full length the prompt needs (excluding '\0').
  * buf may be NULL when size is 0. */

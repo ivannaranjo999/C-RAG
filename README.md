@@ -7,7 +7,7 @@ A RAG (Retrieval-Augmented Generation) gives a language model the right informat
 ## How a RAG works
 It can be summed up into four steps:
 1. Index: Split documents into chunks and turn each one into a vector that represents what it is about.
-2. Retrieve: When a question commes in, turn it into a vector with the same method. Then find the chunks whose vectors are closest to it.
+2. Retrieve: When a question comes in, turn it into a vector with the same method. Then find the chunks whose vectors are closest to it.
 3. Augment: Build a prompt like 'Answer using only this context: [best chunks]. Question: [question]'.
 4. Generate: send that prompt to the LLM. It answers from your documents instead of from memory, and it can cite them.
 
