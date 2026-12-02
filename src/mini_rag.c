@@ -31,8 +31,27 @@ int rag_is_stopword(const char *word) {
 }
 
 int rag_tokenize(const char *text, char tokens[][RAG_MAX_WORD], int max_tokens) {
-    (void)text; (void)tokens; (void)max_tokens;
-    return 0; /* TODO */
+    int count = 0;
+    char curr[RAG_MAX_WORD] = {0};
+    int length_curr = 0;
+    size_t length_text = strlen(text);
+
+    for (size_t i = 0; i <= length_text; ++i){
+        if (isalnum((unsigned char)text[i])){
+            if (length_curr < RAG_MAX_WORD - 1){
+                curr[length_curr++] = tolower((unsigned char)text[i]);
+            }
+        } else { /* Separator or end of text */
+            if ((length_curr >= 2) && !(rag_is_stopword(curr))){
+                if (count == max_tokens) return count;
+                strcpy(tokens[count++],curr);
+            }
+            memset(curr, 0, RAG_MAX_WORD);
+            length_curr = 0;
+        }
+    }
+
+    return count;
 }
 
 double rag_dot(const double *a, const double *b, int n) {
